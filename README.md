@@ -14,4 +14,6 @@ kuruma가 만든 프로그램 다운로드 페이지 (GitHub Pages).
     - 릴리스 `translator-core.zip`(라이브러리), `translator-gpu.zip`(CUDA, 원하는 사람만): 안 바뀌면 다시 안 올림
   - 새 버전 올리기: vrc-translator에서 `version.py` 올리고 빌드 → `python release.py --site <이 저장소>` → 안내대로 릴리스에 큰 파일(있을 때만) 올린 뒤 커밋·푸시
 
+- 마크 서버(쿠루마 하늘섬) 리소스팩: `files/mc/kuruma_ui_pack-<sha1 앞 12자리>.zip` — KurumaCore 플러그인이 자기 안의 팩 sha1 로 이 주소를 만들어 접속한 사람에게 보냄. 팩이 바뀔 때마다 새 파일 추가
+
 페이지는 GitHub API로 각 릴리스의 버전·크기·날짜를 읽어서 보여줌.
