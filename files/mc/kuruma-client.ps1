@@ -46,12 +46,12 @@ function Expand-Into($zip, $dest) {
     Remove-Item $tmp -Recurse -Force
 }
 
-Write-Host "=== 쿠루마 마크 클라이언트 (마크 $MC) ===" -ForegroundColor Cyan
+Write-Host "=== 쿠루마 마크 클라이언트 · クルマ マイクラ (マイクラ $MC) ===" -ForegroundColor Cyan
 New-Item -ItemType Directory -Force $Root, $Game | Out-Null
 
 # 1) Prism Launcher 포터블 (GitHub)
 if (-not (Test-Path (Join-Path $Prism 'prismlauncher.exe'))) {
-    Step 'Prism Launcher 받는 중'
+    Step 'Prism Launcher 받는 중 / ダウンロード中'
     $rel = Get-Json 'https://api.github.com/repos/PrismLauncher/PrismLauncher/releases/latest'
     $a = $rel.assets | Where-Object { $_.name -match 'Windows-MSVC-Portable' -and $_.name -notmatch 'arm64' -and $_.name -like '*.zip' } | Select-Object -First 1
     if (-not $a) { throw 'Prism 포터블 파일을 못 찾음' }
@@ -64,7 +64,7 @@ if (-not (Test-Path (Join-Path $Prism 'prismlauncher.exe'))) {
 # 2) Java 25 (Temurin JRE, GitHub)
 $javaw = Join-Path $JavaDir 'bin\javaw.exe'
 if (-not (Test-Path $javaw)) {
-    Step 'Java 25 받는 중'
+    Step 'Java 25 받는 중 / ダウンロード中'
     $rels = Get-Json 'https://api.github.com/repos/adoptium/temurin25-binaries/releases?per_page=10'
     $a = $null
     foreach ($r in $rels) {
@@ -90,7 +90,7 @@ Set-Kv (Join-Path $Prism 'prismlauncher.cfg') ([ordered]@{
 
 # 4) 인스턴스: 마크 26.4 + Fabric Loader 최신 안정판
 try {
-Step '마크 + Fabric 설정'
+Step '마크 + Fabric 설정 / 設定中'
 $loader = (Get-Json 'https://meta.fabricmc.net/v2/versions/loader' | Where-Object { $_.stable } | Select-Object -First 1).version
 $pack = @"
 {
@@ -111,7 +111,7 @@ Set-Kv (Join-Path $Inst 'instance.cfg') ([ordered]@{
 Say "Fabric Loader $loader"
 
 # 5) 모드 (Modrinth 에서 26.4 Fabric 최신판 + 필수 의존 모드 자동)
-Step '모드 확인 중'
+Step '모드 확인 중 / Mod確認中'
 $mods = Join-Path $Game 'mods'; New-Item -ItemType Directory -Force $mods | Out-Null
 $managedFile = Join-Path $mods '.kuruma-managed.txt'
 $want = @(
@@ -181,7 +181,7 @@ New-Item -ItemType Directory -Force (Join-Path $Game 'config\voicechat') | Out-N
 $opt = Join-Path $Game 'options.txt'
 $first = -not (Test-Path $opt)
 $kv = [ordered]@{ 'key_key.push_to_talk' = 'key.keyboard.v'; 'key_key.voice_chat' = 'key.keyboard.b' }
-if ($first) { $kv['lang'] = 'ko_kr'; $kv['guiScale'] = '0' }
+if ($first) { $kv['lang'] = $(if ((Get-Culture).Name -like 'ja*') { 'ja_jp' } else { 'ko_kr' }); $kv['guiScale'] = '0' }
 Set-Kv $opt $kv ':'
 Set-Kv (Join-Path $Game 'config\voicechat\voicechat-client.properties') ([ordered]@{ 'microphone_activation_type' = 'PTT' }) '='
 
@@ -210,13 +210,14 @@ if (-not (Test-Path $lnk)) {
     $s.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$self`""
     $s.IconLocation = (Join-Path $Prism 'prismlauncher.exe') + ',0'
     $s.WorkingDirectory = $Root; $s.Save()
-    Say '바탕화면에 「쿠루마 마크」 아이콘 만듦'
+    Say '바탕화면에 「쿠루마 마크」 아이콘 만듦 / デスクトップにアイコンを作成'
 }
 
 # 10) 실행 → 바로 서버 접속
 if (-not $NoLaunch) {
-    Step "실행 → $Server 접속"
+    Step "실행 → $Server 접속 / 起動して接続"
     Start-Process -FilePath (Join-Path $Prism 'prismlauncher.exe') -ArgumentList @('--launch', 'KurumaMC', '--server', $Server) -WorkingDirectory $Prism
     Say '처음 한 번은 Prism 창에서 마이크로소프트 계정 로그인 필요 (계정 추가 → Microsoft).'
+    Say '初回だけPrismでMicrosoftアカウントにログインしてね (アカウント追加 → Microsoft)'
     Start-Sleep -Seconds 4
 }
