@@ -185,6 +185,14 @@ if ($first) { $kv['lang'] = $(if ((Get-Culture).Name -like 'ja*') { 'ja_jp' } el
 Set-Kv $opt $kv ':'
 Set-Kv (Join-Path $Game 'config\voicechat\voicechat-client.properties') ([ordered]@{ 'microphone_activation_type' = 'PTT' }) '='
 
+# 7-2) 내 캐릭터 표시(Paper Doll): 달리거나 앉을 때만 → 항상 보이게 (기본값 15일 때만 0으로, 직접 바꾼 값은 그대로)
+$pd = Join-Path $Game 'config\paperdoll-client.toml'
+if (Test-Path $pd) {
+    $t = [IO.File]::ReadAllText($pd)
+    $t2 = [regex]::Replace($t, '(?m)^(\s*display_time\s*=\s*)15(?=\s*$)', '${1}0')
+    if ($t2 -ne $t) { Write-Utf8 $pd $t2; Say '내 캐릭터 항상 표시 켬 / キャラ表示をオン' }
+} else { Write-Utf8 $pd "display_time = 0`r`n" }
+
 # 8) 서버 목록 (리소스팩 자동 수락)
 function Nbt-Str($bw, $s) { $b = [Text.Encoding]::UTF8.GetBytes($s); $bw.Write([byte[]]@([byte]($b.Length -shr 8), [byte]($b.Length -band 255))); $bw.Write($b) }
 $sd = Join-Path $Game 'servers.dat'
