@@ -1,0 +1,75 @@
+{
+ "build": 1,
+ "sha1": "5bacc31df28a977da129987ccc027b807c3477c9",
+ "mc": "26.4",
+ "server": "woody-lesions.tun.ply.gg",
+ "mods": [
+  {
+   "need": true,
+   "ko": "음성 채팅",
+   "ja": "ボイスチャット",
+   "ids": [
+    "simple-voice-chat"
+   ]
+  },
+  {
+   "need": true,
+   "ko": "Fabric API",
+   "ja": "Fabric API",
+   "ids": [
+    "fabric-api"
+   ]
+  },
+  {
+   "need": false,
+   "ko": "음성 자막",
+   "ja": "ボイス字幕",
+   "ids": [
+    "sipher"
+   ]
+  },
+  {
+   "need": false,
+   "ko": "최적화",
+   "ja": "軽量化",
+   "ids": [
+    "sodium"
+   ]
+  },
+  {
+   "need": false,
+   "ko": "셰이더",
+   "ja": "シェーダー",
+   "ids": [
+    "iris"
+   ]
+  },
+  {
+   "need": false,
+   "ko": "미니맵",
+   "ja": "ミニマップ",
+   "ids": [
+    "xaeros-minimap"
+   ]
+  },
+  {
+   "need": false,
+   "ko": "모드 메뉴",
+   "ja": "Mod Menu",
+   "ids": [
+    "modmenu"
+   ]
+  },
+  {
+   "need": false,
+   "ko": "내 캐릭터 표시",
+   "ja": "キャラ表示",
+   "ids": [
+    "sms-showmyskin",
+    "paperdoll",
+    "ayame-paperdoll",
+    "paper-doll"
+   ]
+  }
+ ]
+}
