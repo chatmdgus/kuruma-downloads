@@ -177,18 +177,31 @@ if ($hasIris -and -not (Get-ChildItem $sp -Filter *.zip -ErrorAction SilentlyCon
     else { throw }
 }
 
-# 7) 키·음성 설정: 마이크 = V (누르고 말하기), 음성 채팅 창 = B
+# 7) 키·음성 설정: 마이크는 늘 열림, V = 끄기·켜기, 음성 채팅 창 = B
 New-Item -ItemType Directory -Force (Join-Path $Game 'config\voicechat') | Out-Null
 $opt = Join-Path $Game 'options.txt'
 $first = -not (Test-Path $opt)
-$kv = [ordered]@{ 'key_key.push_to_talk' = 'key.keyboard.v'; 'key_key.voice_chat' = 'key.keyboard.b' }
+$kv = [ordered]@{ 'key_key.voice_chat' = 'key.keyboard.b' }
 # 미니맵 '핀 찍기'(기본 B)가 음성 설정 B 와 겹쳐서 J 로 (한 번만, 직접 바꾼 키는 그대로)
 if ($first -or -not (Select-String -Path $opt -Pattern '^key_gui\.xaero_new_waypoint:' -Quiet)) { $kv['key_gui.xaero_new_waypoint'] = 'key.keyboard.j' }
 if ($first) { $kv['lang'] = $(if ((Get-Culture).Name -like 'ja*') { 'ja_jp' } else { 'ko_kr' }); $kv['guiScale'] = '0' }
-Set-Kv $opt $kv ':'
-# 처음에만 '누르고 말하기'. 게임에서 고른 방식(음성 감지 + M 으로 켜고 끄기)은 건드리지 않음
 $vcf = Join-Path $Game 'config\voicechat\voicechat-client.properties'
-if (-not (Test-Path $vcf) -or -not (Select-String -Path $vcf -Pattern '^\s*microphone_activation_type\s*=' -Quiet)) { Set-Kv $vcf ([ordered]@{ 'microphone_activation_type' = 'PTT' }) '=' }
+$vmark = Join-Path $Root 'voice-open-mic.txt'
+if (-not (Test-Path $vmark)) {      # 한 번만. 그 뒤로는 게임에서 바꾼 설정을 그대로 둠
+    $kv['key_key.mute_microphone'] = 'key.keyboard.v'; $kv['key_key.push_to_talk'] = 'key.keyboard.unknown'
+    Set-Kv $vcf ([ordered]@{ 'config_version' = '1'; 'onboarding_finished' = 'true'; 'microphone_activation_type' = 'VOICE'; 'muted' = 'false'; 'disabled' = 'false'; 'denoiser' = 'true' }) '='
+    Write-Utf8 $vmark "1`r`n"; Say '마이크: 늘 열림, V 로 끄기·켜기 / マイクは常にON、Vで切替'
+}
+Set-Kv $opt $kv ':'
+# 음성 모드의 마이크 꺼짐 표시를 단축바 오른쪽 마이크 자리에 겹침 (화면 크기로 계산)
+try {
+    Add-Type -Namespace KurumaW -Name Dpi -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetProcessDPIAware();'; [void][KurumaW.Dpi]::SetProcessDPIAware()
+    Add-Type -AssemblyName System.Windows.Forms; $b = [System.Windows.Forms.Screen]::PrimaryScreen; $full = [bool](Select-String -Path $opt -Pattern '^fullscreen:true' -Quiet)
+    $sw = $(if ($full) { $b.Bounds.Width } else { $b.WorkingArea.Width }); $shh = $(if ($full) { $b.Bounds.Height } else { $b.WorkingArea.Height - 30 })
+    $gs = [int][Math]::Max(1, [Math]::Min([Math]::Floor($sw / 320), [Math]::Floor($shh / 240))); $m = Select-String -Path $opt -Pattern '^guiScale:(\d+)' | Select-Object -First 1
+    if ($m) { $g = [int]$m.Matches[0].Groups[1].Value; if ($g -gt 0 -and $g -lt $gs) { $gs = $g } }
+    Set-Kv $vcf ([ordered]@{ 'hud_icon_pos_x' = [string]([int][Math]::Floor([Math]::Ceiling($sw / $gs) / 2) + 96); 'hud_icon_pos_y' = '-2' }) '='
+} catch { }
 
 # 7-2) 내 캐릭터 표시(Paper Doll): 달리거나 앉을 때만 → 항상 보이게 (기본값 15일 때만 0으로, 직접 바꾼 값은 그대로)
 $pd = Join-Path $Game 'config\paperdoll-client.toml'
