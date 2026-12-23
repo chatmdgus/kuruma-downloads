@@ -200,7 +200,7 @@ if (Test-Path $pd) {
 
 # 7-3) 미니맵은 오른쪽 위 (왼쪽 위에는 내 캐릭터가 있음). 처음 한 번만
 $xh = Join-Path $Game 'config\xaerohud.txt'
-if (-not (Test-Path $xh)) { Write-Utf8 $xh "module;id=xaerominimap:minimap;active=true;x=0;y=0;centered=false;fromRight=true;fromBottom=false;flippedVer=false;flippedHor=false;`r`n" }
+if (-not (Test-Path $xh)) { Write-Utf8 $xh "module;id=xaerominimap:minimap;active=true;x=0;y=20;centered=false;fromRight=true;fromBottom=false;flippedVer=false;flippedHor=false;`r`n" }
 
 # 8) 서버 목록 (리소스팩 자동 수락)
 function Nbt-Str($bw, $s) { $b = [Text.Encoding]::UTF8.GetBytes($s); $bw.Write([byte[]]@([byte]($b.Length -shr 8), [byte]($b.Length -band 255))); $bw.Write($b) }
