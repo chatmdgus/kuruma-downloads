@@ -2,7 +2,7 @@
  "build": 3,
  "sha1": "68693243695b1653dc785a21a6e7949ea56cf91b",
  "mc": "26.4",
- "server": "woody-lesions.tun.ply.gg",
+ "server": "35.213.0.84",
  "mods": [
   {
    "need": true,
@@ -72,5 +72,5 @@
    ]
   }
  ],
- "local": true
+ "local": false
 }

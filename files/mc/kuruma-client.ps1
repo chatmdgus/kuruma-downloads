@@ -15,7 +15,7 @@ $JavaDir = Join-Path $Root 'java'
 $Inst = Join-Path $Prism 'instances\KurumaMC'
 $Game = Join-Path $Inst 'minecraft'
 $UA = @{ 'User-Agent' = 'chatmdgus/kuruma-client (kuruma mc server)' }
-if (-not $Server) { $Server = if (Test-Path 'C:\dev\kuruma-mc\server') { '127.0.0.1' } else { 'woody-lesions.tun.ply.gg' } }
+if (-not $Server) { $Server = '35.213.0.84' }
 
 function Say($m) { Write-Host "  $m" }
 function Step($m) { Write-Host ""; Write-Host "▶ $m" -ForegroundColor Yellow }
@@ -218,6 +218,7 @@ if (-not (Test-Path $xh)) { Write-Utf8 $xh "module;id=xaerominimap:minimap;activ
 # 8) 서버 목록 (리소스팩 자동 수락)
 function Nbt-Str($bw, $s) { $b = [Text.Encoding]::UTF8.GetBytes($s); $bw.Write([byte[]]@([byte]($b.Length -shr 8), [byte]($b.Length -band 255))); $bw.Write($b) }
 $sd = Join-Path $Game 'servers.dat'
+if ((Test-Path $sd) -and (Get-Item $sd).Length -lt 300 -and -not ([Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($sd))).Contains($Server)) { Remove-Item $sd -Force }   # 서버 주소가 바뀌면 목록도 새로
 if (-not (Test-Path $sd)) {
     $ms = New-Object IO.MemoryStream; $bw = New-Object IO.BinaryWriter $ms
     $bw.Write([byte]10); Nbt-Str $bw ''
