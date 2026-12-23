@@ -120,6 +120,7 @@ $want = @(
     @{ id = 'sipher'; need = $false; label = '음성 자막·번역 (Sipher)' },
     @{ id = 'sodium'; need = $false; label = 'Sodium (최적화)' },
     @{ id = 'iris'; need = $false; label = 'Iris (셰이더)' },
+    @{ id = 'xaeros-minimap'; need = $false; label = '미니맵 (Xaero)' },
     @{ id = 'modmenu'; need = $false; label = 'Mod Menu' },
     @{ id = @('sms-showmyskin', 'paperdoll', 'ayame-paperdoll', 'paper-doll'); need = $false; label = '내 캐릭터 화면 표시 (페이퍼돌)' }
 )
@@ -181,6 +182,8 @@ New-Item -ItemType Directory -Force (Join-Path $Game 'config\voicechat') | Out-N
 $opt = Join-Path $Game 'options.txt'
 $first = -not (Test-Path $opt)
 $kv = [ordered]@{ 'key_key.push_to_talk' = 'key.keyboard.v'; 'key_key.voice_chat' = 'key.keyboard.b' }
+# 미니맵 '핀 찍기'(기본 B)가 음성 설정 B 와 겹쳐서 J 로 (한 번만, 직접 바꾼 키는 그대로)
+if ($first -or -not (Select-String -Path $opt -Pattern '^key_gui\.xaero_new_waypoint:' -Quiet)) { $kv['key_gui.xaero_new_waypoint'] = 'key.keyboard.j' }
 if ($first) { $kv['lang'] = $(if ((Get-Culture).Name -like 'ja*') { 'ja_jp' } else { 'ko_kr' }); $kv['guiScale'] = '0' }
 Set-Kv $opt $kv ':'
 # 처음에만 '누르고 말하기'. 게임에서 고른 방식(음성 감지 + M 으로 켜고 끄기)은 건드리지 않음
@@ -194,6 +197,10 @@ if (Test-Path $pd) {
     $t2 = [regex]::Replace($t, '(?m)^(\s*display_time\s*=\s*)15(?=\s*$)', '${1}0')
     if ($t2 -ne $t) { Write-Utf8 $pd $t2; Say '내 캐릭터 항상 표시 켬 / キャラ表示をオン' }
 } else { Write-Utf8 $pd "display_time = 0`r`n" }
+
+# 7-3) 미니맵은 오른쪽 위 (왼쪽 위에는 내 캐릭터가 있음). 처음 한 번만
+$xh = Join-Path $Game 'config\xaerohud.txt'
+if (-not (Test-Path $xh)) { Write-Utf8 $xh "module;id=xaerominimap:minimap;active=true;x=0;y=0;centered=false;fromRight=true;fromBottom=false;flippedVer=false;flippedHor=false;`r`n" }
 
 # 8) 서버 목록 (리소스팩 자동 수락)
 function Nbt-Str($bw, $s) { $b = [Text.Encoding]::UTF8.GetBytes($s); $bw.Write([byte[]]@([byte]($b.Length -shr 8), [byte]($b.Length -band 255))); $bw.Write($b) }
@@ -213,14 +220,20 @@ if (-not (Test-Path $sd)) {
 # 9) 바탕화면 아이콘 (이 스크립트를 다시 실행 = 업데이트 + 실행)
 $self = Join-Path $Root 'kuruma-client.ps1'
 if ($PSCommandPath -and ($PSCommandPath -ne $self)) { Copy-Item $PSCommandPath $self -Force }
-$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '쿠루마 마크.lnk'
-if ((-not (Test-Path $lnk)) -and (-not (Test-Path 'C:\dev\kuruma-mc\server'))) {   # 서버 PC 는 C:\dev\쿠루마 마크.bat 으로 켬
-    $sh = New-Object -ComObject WScript.Shell; $s = $sh.CreateShortcut($lnk)
-    $s.TargetPath = 'powershell.exe'
-    $s.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$self`""
-    $s.IconLocation = (Join-Path $Prism 'prismlauncher.exe') + ',0'
-    $s.WorkingDirectory = $Root; $s.Save()
-    Say '바탕화면에 「쿠루마 마크」 아이콘 만듦 / デスクトップにアイコンを作成'
+# 한국어 윈도우가 아니면 한글 이름으로는 저장이 안 돼서, 영어 이름으로 만든 뒤 이름만 바꿈. 실패해도 게임은 켜짐
+$desk = [Environment]::GetFolderPath('Desktop'); $lnk = Join-Path $desk '쿠루마 마크.lnk'; $lnkEn = Join-Path $desk 'KurumaMC.lnk'
+if ($desk -and (-not (Test-Path $lnk)) -and (-not (Test-Path $lnkEn)) -and (-not (Test-Path 'C:\dev\kuruma-mc\server'))) {   # 서버 PC 는 C:\dev\쿠루마 마크.bat 으로 켬
+    try {
+        $boot = Join-Path $Root 'start.ps1'      # 켤 때마다 최신 스크립트를 받아서 실행 (못 받으면 지금 것으로)
+        [IO.File]::WriteAllText($boot, "`$f = Join-Path `$PSScriptRoot 'kuruma-client.ps1'`r`ntry { [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest 'https://chatmdgus.github.io/kuruma-downloads/files/mc/kuruma-client.ps1' -OutFile (`$f + '.new') -UseBasicParsing; Move-Item (`$f + '.new') `$f -Force } catch { }`r`n& `$f`r`n", (New-Object Text.UTF8Encoding $false))
+        $sh = New-Object -ComObject WScript.Shell; $s = $sh.CreateShortcut($lnkEn)
+        $s.TargetPath = 'powershell.exe'
+        $s.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$boot`""
+        $s.IconLocation = (Join-Path $Prism 'prismlauncher.exe') + ',0'
+        $s.WorkingDirectory = $Root; $s.Save()
+        try { [IO.File]::Move($lnkEn, $lnk) } catch { }
+        Say '바탕화면에 「쿠루마 마크」 아이콘 만듦 / デスクトップにアイコンを作成'
+    } catch { Say "– 바탕화면 아이콘은 못 만듦 ($($_.Exception.Message))" }
 }
 
 # 10) 실행 → 바로 서버 접속
