@@ -83,7 +83,7 @@ $javaFwd = $javaw -replace '\\', '/'
 # 3) Prism 설정 (처음 설정 마법사 건너뛰기)
 Set-Kv (Join-Path $Prism 'prismlauncher.cfg') ([ordered]@{
     'Language' = 'ko_KR'; 'JavaPath' = $javaFwd; 'IgnoreJavaWizard' = 'true'
-    'AutomaticJavaDownload' = 'false'; 'AutomaticJavaSwitch' = 'false'
+    'AutomaticJavaDownload' = 'false'; 'AutomaticJavaSwitch' = 'false'; 'UserAskedAboutAutomaticJavaDownload' = 'true'
     'MaxMemAlloc' = '4096'; 'MinMemAlloc' = '1024'
     'ApplicationTheme' = 'dark'; 'IconTheme' = 'pe_colored'; 'BackgroundCat' = 'kitteh'
 }) '='
