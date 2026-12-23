@@ -15,7 +15,7 @@ $JavaDir = Join-Path $Root 'java'
 $Inst = Join-Path $Prism 'instances\KurumaMC'
 $Game = Join-Path $Inst 'minecraft'
 $UA = @{ 'User-Agent' = 'chatmdgus/kuruma-client (kuruma mc server)' }
-if (-not $Server) { $Server = '35.213.0.84' }
+if (-not $Server) { $Server = '35.213.0.84'; try { if (@([Net.Dns]::GetHostAddresses('kuruma.35-213-0-84.sslip.io') | ForEach-Object { "$_" }) -contains $Server) { $Server = 'kuruma.35-213-0-84.sslip.io' } } catch { } }   # kuruma. 주소로 들어가면 서버가 자동 등록함
 
 function Say($m) { Write-Host "  $m" }
 function Step($m) { Write-Host ""; Write-Host "▶ $m" -ForegroundColor Yellow }

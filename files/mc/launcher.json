@@ -1,6 +1,6 @@
 {
- "build": 4,
- "sha1": "dea1d4d8005865fb29f57573332e28302106d5e9",
+ "build": 5,
+ "sha1": "b317f1579443a479888a6995cbfa91ab81c077ca",
  "mc": "26.4",
  "server": "35.213.0.84",
  "mods": [
@@ -72,5 +72,6 @@
    ]
   }
  ],
- "local": false
+ "local": false,
+ "join": "kuruma.35-213-0-84.sslip.io"
 }
