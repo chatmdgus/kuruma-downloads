@@ -183,7 +183,9 @@ $first = -not (Test-Path $opt)
 $kv = [ordered]@{ 'key_key.push_to_talk' = 'key.keyboard.v'; 'key_key.voice_chat' = 'key.keyboard.b' }
 if ($first) { $kv['lang'] = $(if ((Get-Culture).Name -like 'ja*') { 'ja_jp' } else { 'ko_kr' }); $kv['guiScale'] = '0' }
 Set-Kv $opt $kv ':'
-Set-Kv (Join-Path $Game 'config\voicechat\voicechat-client.properties') ([ordered]@{ 'microphone_activation_type' = 'PTT' }) '='
+# 처음에만 '누르고 말하기'. 게임에서 고른 방식(음성 감지 + M 으로 켜고 끄기)은 건드리지 않음
+$vcf = Join-Path $Game 'config\voicechat\voicechat-client.properties'
+if (-not (Test-Path $vcf) -or -not (Select-String -Path $vcf -Pattern '^\s*microphone_activation_type\s*=' -Quiet)) { Set-Kv $vcf ([ordered]@{ 'microphone_activation_type' = 'PTT' }) '=' }
 
 # 7-2) 내 캐릭터 표시(Paper Doll): 달리거나 앉을 때만 → 항상 보이게 (기본값 15일 때만 0으로, 직접 바꾼 값은 그대로)
 $pd = Join-Path $Game 'config\paperdoll-client.toml'
