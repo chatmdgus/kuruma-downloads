@@ -204,7 +204,7 @@ if (-not (Test-Path $sd)) {
 $self = Join-Path $Root 'kuruma-client.ps1'
 if ($PSCommandPath -and ($PSCommandPath -ne $self)) { Copy-Item $PSCommandPath $self -Force }
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '쿠루마 마크.lnk'
-if (-not (Test-Path $lnk)) {
+if ((-not (Test-Path $lnk)) -and (-not (Test-Path 'C:\dev\kuruma-mc\server'))) {   # 서버 PC 는 C:\dev\쿠루마 마크.bat 으로 켬
     $sh = New-Object -ComObject WScript.Shell; $s = $sh.CreateShortcut($lnk)
     $s.TargetPath = 'powershell.exe'
     $s.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$self`""
